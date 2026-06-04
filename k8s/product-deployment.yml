@@ -1,0 +1,99 @@
+# =============================================================================
+# ShopVerse - Product Service Deployment & Service
+# =============================================================================
+# Manages product catalog, search, and inventory operations.
+# Connects to its own MongoDB database and Redis for caching.
+# =============================================================================
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-service
+  namespace: shopverse
+  labels:
+    app: product-service
+    component: product
+    tier: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: product-service
+      component: product
+  template:
+    metadata:
+      labels:
+        app: product-service
+        component: product
+        tier: backend
+    spec:
+      containers:
+        - name: product-service
+          image: ghcr.io/shopverse/product-service:latest
+          ports:
+            - containerPort: 3002
+              name: http
+              protocol: TCP
+          # --- Environment Configuration ---
+          env:
+            - name: MONGODB_URI
+              value: "mongodb://mongodb:27017/shopverse_products"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: shopverse-secrets
+                  key: jwt-secret
+            - name: REDIS_URL
+              value: "redis://redis:6379"
+            - name: NODE_ENV
+              value: "production"
+            - name: PORT
+              value: "3002"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "300m"
+          # --- Health Checks ---
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3002
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3002
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+---
+# =============================================================================
+# Product Service ClusterIP Service
+# =============================================================================
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: product-service
+  namespace: shopverse
+  labels:
+    app: product-service
+    component: product
+    tier: backend
+spec:
+  type: ClusterIP
+  selector:
+    app: product-service
+  ports:
+    - port: 3002
+      targetPort: 3002
+      protocol: TCP
+      name: http

@@ -1,0 +1,15 @@
+# =============================================================================
+# ShopVerse - Namespace
+# =============================================================================
+# Defines the 'shopverse' namespace to isolate all ShopVerse resources
+# within the Kubernetes cluster.
+# =============================================================================
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shopverse
+  labels:
+    app: shopverse
+    environment: production
+    managed-by: kubectl

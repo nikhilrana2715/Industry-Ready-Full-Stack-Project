@@ -1,0 +1,14 @@
+{
+  "name": "@shopverse/shared",
+  "version": "1.0.0",
+  "description": "Shared utilities, logger, error classes, and constants for ShopVerse microservices",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "winston": "^3.11.0",
+    "express-validator": "^7.0.1"
+  },
+  "license": "MIT"
+}

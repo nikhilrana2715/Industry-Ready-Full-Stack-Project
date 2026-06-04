@@ -1,0 +1,38 @@
+.auth-wrapper {
+  max-width: 420px;
+  width: 100%;
+  margin: 4rem auto;
+  padding: 2.25rem;
+}
+.auth-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+.auth-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.auth-submit-btn {
+  width: 100%;
+  padding: 0.8rem;
+  font-size: 0.95rem;
+  margin-top: 1rem;
+}
+.auth-redirect {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-top: 1.5rem;
+}
+.auth-redirect-link {
+  color: var(--accent-cyan);
+  text-decoration: none;
+  font-weight: 600;
+}
+.auth-redirect-link:hover {
+  text-decoration: underline;
+}

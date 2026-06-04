@@ -1,0 +1,90 @@
+.order-card {
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  border-radius: var(--radius-md);
+  background: rgba(25, 25, 38, 0.4);
+  border: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.order-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-light);
+}
+.order-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.order-card-num {
+  font-weight: 700;
+  color: #fff;
+  font-size: 0.95rem;
+}
+.order-card-date {
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+.order-card-status-grp {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+.order-card-items-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.order-card-img-stack {
+  display: flex;
+  align-items: center;
+}
+.order-card-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-light);
+  background: #181824;
+}
+.order-card-thumb + .order-card-thumb {
+  margin-left: -15px;
+  box-shadow: -4px 0 8px rgba(0,0,0,0.5);
+}
+.order-card-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.order-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+.order-card-total-lbl {
+  font-size: 0.85rem;
+  color: var(--text-tertiary);
+}
+.order-card-total-val {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
+.order-card-action {
+  font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  .order-card-header {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .order-card-status-grp {
+    align-items: flex-start;
+  }
+}

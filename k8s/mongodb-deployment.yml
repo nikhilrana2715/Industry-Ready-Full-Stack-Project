@@ -1,0 +1,109 @@
+# =============================================================================
+# ShopVerse - MongoDB StatefulSet & Service
+# =============================================================================
+# MongoDB is the primary database for ShopVerse microservices.
+# Deployed as a StatefulSet for stable network identity and persistent storage.
+# =============================================================================
+
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongodb
+  namespace: shopverse
+  labels:
+    app: mongodb
+    component: database
+    tier: data
+spec:
+  serviceName: mongodb
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+      component: database
+  template:
+    metadata:
+      labels:
+        app: mongodb
+        component: database
+        tier: data
+    spec:
+      containers:
+        - name: mongodb
+          image: mongo:7
+          ports:
+            - containerPort: 27017
+              name: mongodb
+              protocol: TCP
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          # --- Health Checks ---
+          livenessProbe:
+            exec:
+              command:
+                - mongosh
+                - --eval
+                - "db.adminCommand('ping')"
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - mongosh
+                - --eval
+                - "db.adminCommand('ping')"
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # --- Volume Mounts ---
+          volumeMounts:
+            - name: mongodb-data
+              mountPath: /data/db
+  # --- Persistent Volume Claim Templates ---
+  volumeClaimTemplates:
+    - metadata:
+        name: mongodb-data
+        labels:
+          app: mongodb
+          component: database
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: standard
+        resources:
+          requests:
+            storage: 10Gi
+
+---
+# =============================================================================
+# MongoDB ClusterIP Service
+# =============================================================================
+# Internal service for other microservices to connect to MongoDB.
+# =============================================================================
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb
+  namespace: shopverse
+  labels:
+    app: mongodb
+    component: database
+    tier: data
+spec:
+  type: ClusterIP
+  selector:
+    app: mongodb
+  ports:
+    - port: 27017
+      targetPort: 27017
+      protocol: TCP
+      name: mongodb

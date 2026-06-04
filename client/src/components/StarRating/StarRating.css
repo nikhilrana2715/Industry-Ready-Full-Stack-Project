@@ -1,0 +1,18 @@
+.star-rating {
+  display: inline-flex;
+  gap: 0.125rem;
+}
+.star {
+  font-size: 1.15rem;
+  color: var(--text-tertiary);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.star.filled {
+  color: var(--warning);
+}
+.star.interactive {
+  cursor: pointer;
+}
+.star.interactive:hover {
+  transform: scale(1.2);
+}

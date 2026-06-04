@@ -1,0 +1,81 @@
+# =============================================================================
+# ShopVerse - Horizontal Pod Autoscalers (HPA)
+# =============================================================================
+# Autoscaling policies for high-traffic services.
+# Scales based on CPU and memory utilization thresholds.
+# =============================================================================
+
+# =============================================================================
+# HPA: API Gateway
+# =============================================================================
+# Scales the API Gateway from 2 to 10 replicas based on resource utilization.
+# As the central entry point, it requires aggressive scaling under load.
+# =============================================================================
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api-gateway-hpa
+  namespace: shopverse
+  labels:
+    app: api-gateway
+    component: gateway
+    tier: frontend
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api-gateway
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+
+---
+# =============================================================================
+# HPA: Product Service
+# =============================================================================
+# Scales the Product Service from 2 to 8 replicas based on resource utilization.
+# Product catalog queries are often the most frequent read operations.
+# =============================================================================
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: product-service-hpa
+  namespace: shopverse
+  labels:
+    app: product-service
+    component: product
+    tier: backend
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: product-service
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80

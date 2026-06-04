@@ -1,0 +1,24 @@
+.notfound-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 70vh;
+  gap: 1.5rem;
+  text-align: center;
+  padding: 1.5rem;
+}
+.notfound-code {
+  font-size: 6rem;
+  font-weight: 900;
+  line-height: 1;
+}
+.notfound-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.notfound-desc {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  max-width: 400px;
+}

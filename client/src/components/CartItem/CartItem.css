@@ -1,0 +1,108 @@
+.cart-item {
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-light);
+}
+.cart-item-image {
+  width: 75px;
+  height: 75px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-light);
+  background: #181824;
+}
+.cart-item-info {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.cart-item-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+.cart-item-name:hover {
+  color: var(--accent-cyan);
+}
+.cart-item-price {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.cart-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.cart-item-qty {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.qty-btn {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.qty-btn:hover {
+  background: var(--surface-active);
+}
+.qty-val {
+  font-size: 0.85rem;
+  font-weight: 600;
+  width: 32px;
+  text-align: center;
+}
+.cart-item-subtotal {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  min-width: 80px;
+  text-align: right;
+}
+.cart-item-remove {
+  background: none;
+  border: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+  padding: 0.25rem;
+}
+.cart-item-remove:hover {
+  color: var(--error);
+}
+
+@media (max-width: 600px) {
+  .cart-item {
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .cart-item-info {
+    width: calc(100% - 95px);
+  }
+  .cart-item-controls {
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border-light);
+  }
+}

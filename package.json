@@ -1,0 +1,48 @@
+{
+  "name": "shopverse",
+  "version": "1.0.0",
+  "description": "Industry-Ready Full Stack E-Commerce Platform with Microservices Architecture",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:product\" \"npm run dev:order\" \"npm run dev:payment\" \"npm run dev:notification\"",
+    "dev:all": "concurrently --kill-others-on-fail \"npm run dev\" \"npm run dev:client\"",
+    "seed": "npm run seed -w services/product-service",
+    "dev:gateway": "cd services/api-gateway && npm run dev",
+    "dev:auth": "cd services/auth-service && npm run dev",
+    "dev:product": "cd services/product-service && npm run dev",
+    "dev:order": "cd services/order-service && npm run dev",
+    "dev:payment": "cd services/payment-service && npm run dev",
+    "dev:notification": "cd services/notification-service && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "test": "concurrently \"npm run test:auth\" \"npm run test:product\" \"npm run test:order\" \"npm run test:payment\" \"npm run test:notification\"",
+    "test:auth": "cd services/auth-service && npm test",
+    "test:product": "cd services/product-service && npm test",
+    "test:order": "cd services/order-service && npm test",
+    "test:payment": "cd services/payment-service && npm test",
+    "test:notification": "cd services/notification-service && npm test",
+    "lint": "eslint . --ext .js,.jsx",
+    "lint:fix": "eslint . --ext .js,.jsx --fix",
+    "format": "prettier --write \"**/*.{js,jsx,json,md,css}\"",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:build": "docker-compose build",
+    "docker:logs": "docker-compose logs -f"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-node": "^11.1.0",
+    "prettier": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "ShopVerse Team",
+  "license": "MIT"
+}

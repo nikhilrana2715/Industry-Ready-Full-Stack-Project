@@ -1,0 +1,117 @@
+# =============================================================================
+# ShopVerse - Auth Service ConfigMap, Deployment & Service
+# =============================================================================
+# Handles user authentication, JWT token management, and session control.
+# Uses ConfigMap for non-sensitive config and Secrets for JWT keys.
+# =============================================================================
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  namespace: shopverse
+  labels:
+    app: auth-service
+    component: auth
+    tier: backend
+data:
+  MONGODB_URI: "mongodb://mongodb:27017/shopverse_auth"
+  JWT_EXPIRE: "15m"
+  JWT_REFRESH_EXPIRE: "7d"
+  NODE_ENV: "production"
+  PORT: "3001"
+
+---
+# =============================================================================
+# Auth Service Deployment
+# =============================================================================
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: shopverse
+  labels:
+    app: auth-service
+    component: auth
+    tier: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: auth-service
+      component: auth
+  template:
+    metadata:
+      labels:
+        app: auth-service
+        component: auth
+        tier: backend
+    spec:
+      containers:
+        - name: auth-service
+          image: ghcr.io/shopverse/auth-service:latest
+          ports:
+            - containerPort: 3001
+              name: http
+              protocol: TCP
+          # --- Environment Configuration ---
+          envFrom:
+            - configMapRef:
+                name: auth-service-config
+          env:
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: shopverse-secrets
+                  key: jwt-secret
+            - name: REDIS_URL
+              value: "redis://redis:6379"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "300m"
+          # --- Health Checks ---
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+---
+# =============================================================================
+# Auth Service ClusterIP Service
+# =============================================================================
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+  namespace: shopverse
+  labels:
+    app: auth-service
+    component: auth
+    tier: backend
+spec:
+  type: ClusterIP
+  selector:
+    app: auth-service
+  ports:
+    - port: 3001
+      targetPort: 3001
+      protocol: TCP
+      name: http

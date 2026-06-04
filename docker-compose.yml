@@ -1,0 +1,222 @@
+version: '3.8'
+
+services:
+  # ─── Database Services ────────────────────────────────────────────────
+  mongo:
+    image: mongo:7
+    container_name: shopverse-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: always
+    networks:
+      - shopverse-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: shopverse-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: always
+    networks:
+      - shopverse-network
+
+  # ─── Application Services ─────────────────────────────────────────────
+  api-gateway:
+    build:
+      context: ./services/api-gateway
+      dockerfile: Dockerfile
+    container_name: shopverse-api-gateway
+    ports:
+      - "3000:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      product-service:
+        condition: service_started
+      order-service:
+        condition: service_started
+      payment-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - JWT_SECRET=shopverse_jwt_secret_key_2024_production
+      - AUTH_SERVICE_URL=http://auth-service:3001
+      - PRODUCT_SERVICE_URL=http://product-service:3002
+      - ORDER_SERVICE_URL=http://order-service:3003
+      - PAYMENT_SERVICE_URL=http://payment-service:3004
+      - NOTIFICATION_SERVICE_URL=http://notification-service:3005
+      - REDIS_URL=redis://redis:6379
+    restart: unless-stopped
+    networks:
+      - shopverse-network
+
+  auth-service:
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile
+    container_name: shopverse-auth-service
+    ports:
+      - "3001:3001"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - MONGO_URI=mongodb://mongo:27017/shopverse_auth
+      - MONGODB_URI=mongodb://mongo:27017/shopverse_auth
+      - JWT_SECRET=shopverse_jwt_secret_key_2024_production
+      - JWT_REFRESH_SECRET=shopverse_jwt_refresh_secret_key_2024
+      - JWT_EXPIRE=15m
+      - JWT_REFRESH_EXPIRE=7d
+      - REDIS_URL=redis://redis:6379
+      - SMTP_HOST=smtp.mailtrap.io
+      - SMTP_PORT=2525
+    restart: unless-stopped
+    networks:
+      - shopverse-network
+
+  product-service:
+    build:
+      context: ./services/product-service
+      dockerfile: Dockerfile
+    container_name: shopverse-product-service
+    ports:
+      - "3002:3002"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=development
+      - PORT=3002
+      - MONGO_URI=mongodb://mongo:27017/shopverse_products
+      - MONGODB_URI=mongodb://mongo:27017/shopverse_products
+      - JWT_SECRET=shopverse_jwt_secret_key_2024_production
+      - REDIS_URL=redis://redis:6379
+    restart: unless-stopped
+    networks:
+      - shopverse-network
+
+  order-service:
+    build:
+      context: ./services/order-service
+      dockerfile: Dockerfile
+    container_name: shopverse-order-service
+    ports:
+      - "3003:3003"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=development
+      - PORT=3003
+      - MONGO_URI=mongodb://mongo:27017/shopverse_orders
+      - MONGODB_URI=mongodb://mongo:27017/shopverse_orders
+      - JWT_SECRET=shopverse_jwt_secret_key_2024_production
+      - REDIS_URL=redis://redis:6379
+      - PRODUCT_SERVICE_URL=http://product-service:3002
+      - PAYMENT_SERVICE_URL=http://payment-service:3004
+      - NOTIFICATION_SERVICE_URL=http://notification-service:3005
+    restart: unless-stopped
+    networks:
+      - shopverse-network
+
+  payment-service:
+    build:
+      context: ./services/payment-service
+      dockerfile: Dockerfile
+    container_name: shopverse-payment-service
+    ports:
+      - "3004:3004"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=development
+      - PORT=3004
+      - MONGO_URI=mongodb://mongo:27017/shopverse_payments
+      - MONGODB_URI=mongodb://mongo:27017/shopverse_payments
+      - JWT_SECRET=shopverse_jwt_secret_key_2024_production
+      - REDIS_URL=redis://redis:6379
+      - STRIPE_SECRET_KEY=sk_test_placeholder
+      - STRIPE_WEBHOOK_SECRET=whsec_placeholder
+    restart: unless-stopped
+    networks:
+      - shopverse-network
+
+  notification-service:
+    build:
+      context: ./services/notification-service
+      dockerfile: Dockerfile
+    container_name: shopverse-notification-service
+    ports:
+      - "3005:3005"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=development
+      - PORT=3005
+      - MONGO_URI=mongodb://mongo:27017/shopverse_notifications
+      - MONGODB_URI=mongodb://mongo:27017/shopverse_notifications
+      - JWT_SECRET=shopverse_jwt_secret_key_2024_production
+      - REDIS_URL=redis://redis:6379
+    restart: unless-stopped
+    networks:
+      - shopverse-network
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: shopverse-client
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api-gateway
+    environment:
+      - VITE_API_URL=http://localhost:3000/api
+    restart: unless-stopped
+    networks:
+      - shopverse-network
+
+# ─── Volumes ──────────────────────────────────────────────────────────────
+volumes:
+  mongo_data:
+  redis_data:
+
+# ─── Networks ─────────────────────────────────────────────────────────────
+networks:
+  shopverse-network:
+    driver: bridge
